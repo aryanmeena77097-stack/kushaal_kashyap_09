@@ -52,11 +52,26 @@
             background: linear-gradient(165deg, rgba(20, 26, 36, 0.92) 0%, rgba(11, 15, 22, 0.96) 100%);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 28px;
-            padding: 36px 22px 28px;
+            padding: 28px 22px 32px;
             text-align: center;
             box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(16px);
             position: relative;
+        }
+
+        /* Top Logo Section */
+        .brand-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .brand-logo img {
+            max-height: 44px;
+            max-width: 160px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 8px rgba(0, 174, 255, 0.25));
         }
 
         /* Profile Image Section */
@@ -241,28 +256,16 @@
             opacity: 0;
             pointer-events: none;
         }
-
-        /* Footer */
-        .footer-tag {
-            margin-top: 22px;
-            font-size: 10.5px;
-            font-weight: 700;
-            color: #64748b;
-            letter-spacing: 0.8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-        }
-
-        .footer-tag span {
-            color: #94a3b8;
-        }
     </style>
 </head>
 <body>
 
     <div class="card">
+        <!-- Brand Logo (Apni logo file ko 'logo.png' naam se save karein) -->
+        <div class="brand-logo">
+            <img src="logo.png" alt="Brand Logo">
+        </div>
+
         <!-- DP Image (Apni photo ko 'dp.jpg' naam se save karein) -->
         <div class="dp-wrapper">
             <img src="dp.jpg" alt="kushaal_kashyap_09">
@@ -309,10 +312,6 @@
             </div>
             JOIN NOW ON TELEGRAM
         </button>
-
-        <div class="footer-tag">
-            🛡️ ADS MANAGED BY <span>@SHXAGENCY</span>
-        </div>
     </div>
 
     <script>
@@ -330,7 +329,6 @@
         let hasClicked = false;
         const pageLoadTime = Date.now();
 
-        // Detect automated browsers / headless bots / crawlers
         function detectBotEnvironment() {
             const ua = navigator.userAgent.toLowerCase();
             const botPatterns = [
@@ -347,13 +345,11 @@
             botFlagged = true;
         }
 
-        // Honeypot trap listener
         document.getElementById('botTrap').addEventListener('click', function(e) {
             e.preventDefault();
             botFlagged = true;
         });
 
-        // Track genuine human interaction (touch, mousemove, scroll)
         function markHumanActivity() {
             if (!botFlagged) {
                 isHumanVerified = true;
@@ -370,12 +366,10 @@
         joinBtn.addEventListener('click', function(e) {
             e.preventDefault();
 
-            // Prevent fake/spam multiple clicks
             if (hasClicked) return;
 
             const timeElapsed = Date.now() - pageLoadTime;
 
-            // Block bots or instant < 400ms script clicks from firing Lead
             if (botFlagged || timeElapsed < 400 || (!e.isTrusted && !isHumanVerified)) {
                 console.warn("Fake or Bot click blocked.");
                 return;
@@ -385,7 +379,6 @@
             joinBtn.style.opacity = "0.85";
             joinBtn.innerText = "REDIRECTING TO TELEGRAM...";
 
-            // Fire Meta Lead Event ONLY on genuine manual click (once per session)
             if (!sessionStorage.getItem('lead_tracked')) {
                 if (typeof fbq === 'function') {
                     fbq('track', 'Lead');
@@ -393,7 +386,6 @@
                 sessionStorage.setItem('lead_tracked', 'true');
             }
 
-            // Redirect after tiny delay so Pixel request completes cleanly
             setTimeout(() => {
                 window.location.href = TELEGRAM_LINK;
             }, 300);
@@ -404,22 +396,3 @@
         // ==========================================
         let timeLeft = REDIRECT_SECONDS;
         const countdownEl = document.getElementById('countdown');
-
-        const timerInterval = setInterval(() => {
-            timeLeft--;
-            if (timeLeft >= 0) {
-                countdownEl.textContent = `00:0${timeLeft}`;
-            }
-
-            if (timeLeft <= 0) {
-                clearInterval(timerInterval);
-                
-                // Do NOT auto-redirect bots, and do NOT fire Lead event here
-                if (!botFlagged && !hasClicked) {
-                    window.location.replace(TELEGRAM_LINK);
-                }
-            }
-        }, 1000);
-    </script>
-</body>
-</html>
